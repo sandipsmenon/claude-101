@@ -16,6 +16,8 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/frontend-ci.yml'
+  # Allows a run without a matching change, for example on a new branch.
+  workflow_dispatch:
 
 permissions:
   contents: read
