@@ -1,0 +1,15 @@
+import { use__Resource__ } from '../hooks/use__Resource__';
+import { Panel } from './Panel';
+import { QueryState } from './QueryState';
+
+export function __Name__() {
+  const query = use__Resource__();
+
+  return (
+    <Panel title="__Title__">
+      <QueryState query={query} label="__lower-case title__">
+        {(data) => <p className="px-4 py-4 text-sm">{data.name}</p>}
+      </QueryState>
+    </Panel>
+  );
+}

@@ -1,0 +1,26 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, monospace;
+
+  --color-canvas: #14161a;
+  --color-surface: #1b1e24;
+  --color-raised: #242830;
+  --color-line: #333944;
+  --color-ink: #eceef2;
+  --color-muted: #a3abb8;
+  --color-accent: #e8b04a;
+  --color-ok: #6fcf97;
+  --color-bad: #ff8a80;
+}
+
+@layer base {
+  body {
+    @apply bg-canvas text-ink font-sans antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-accent outline-2 outline-offset-2;
+  }
+}

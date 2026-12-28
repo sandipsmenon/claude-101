@@ -1,0 +1,17 @@
+"""Response schemas for the __resources__ resource."""
+
+from pydantic import BaseModel, Field
+
+
+class __Resource__(BaseModel):
+    """One __resource__."""
+
+    id: int = Field(ge=1)
+    name: str = Field(min_length=1)
+
+
+class __Resources__Response(BaseModel):
+    """A list of __resources__ and its size."""
+
+    __resources__: list[__Resource__]
+    total: int = Field(ge=0)

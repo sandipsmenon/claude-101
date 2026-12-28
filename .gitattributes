@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.ps1 text eol=crlf
+packages/api-contracts/openapi.json linguist-generated
+packages/api-contracts/src/schema.d.ts linguist-generated

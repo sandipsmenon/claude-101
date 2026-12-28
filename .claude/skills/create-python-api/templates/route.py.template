@@ -1,0 +1,14 @@
+"""Routes for the __resources__ resource."""
+
+from fastapi import APIRouter
+
+from app.api.dependencies import __Resources__ServiceDep
+from app.schemas.__resources__ import __Resources__Response
+
+router = APIRouter(prefix="/__resources__", tags=["__resources__"])
+
+
+@router.get("", summary="List __resources__")
+def list___resources__(service: __Resources__ServiceDep) -> __Resources__Response:
+    """Return every __resource__."""
+    return service.list___resources__()

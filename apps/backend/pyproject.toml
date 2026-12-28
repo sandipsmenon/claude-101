@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "playbook-backend"
+version = "1.0.0"
+description = "FastAPI backend for the AI Engineering Monorepo Playbook"
+requires-python = ">=3.12"
+dynamic = ["dependencies"]
+
+[tool.setuptools.dynamic]
+dependencies = { file = ["requirements.txt"] }
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+exclude = ["app.tests*"]
+
+[tool.pytest.ini_options]
+testpaths = ["app/tests", "tests"]
+pythonpath = ["."]
+addopts = "-q --strict-markers --import-mode=importlib"
+filterwarnings = ["error"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "S", "SIM", "RUF", "ANN", "PT", "LOG", "G", "T20"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**" = ["S101"]
+"tests/**" = ["S101"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["app", "tests", "scripts"]
+plugins = ["pydantic.mypy"]

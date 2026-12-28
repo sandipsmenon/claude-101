@@ -1,0 +1,14 @@
+"""Business logic for the __resources__ resource."""
+
+from app.schemas.__resources__ import __Resource__, __Resources__Response
+
+# Deterministic stub data.
+___RESOURCES__: tuple[__Resource__, ...] = (__Resource__(id=1, name="Example"),)
+
+
+class __Resources__Service:
+    """Provides __resources__."""
+
+    def list___resources__(self) -> __Resources__Response:
+        """Return every __resource__ with the total count."""
+        return __Resources__Response(__resources__=list(___RESOURCES__), total=len(___RESOURCES__))

@@ -1,0 +1,13 @@
+import { render, screen } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { __Name__ } from '../../components/__Name__';
+
+// For a panel, use mockApi and renderWithProviders from '../testUtils' instead of render,
+// and cover the loading, success, and error states. See HealthPanel.test.tsx.
+describe('__Name__', () => {
+  it('shows the title', () => {
+    render(<__Name__ title="Example" />);
+
+    expect(screen.getByText('Example')).toBeInTheDocument();
+  });
+});

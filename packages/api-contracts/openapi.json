@@ -1,0 +1,223 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Engineering Playbook API",
+    "description": "Stubbed API for the AI Engineering Monorepo Playbook.",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "tags": [
+          "health"
+        ],
+        "summary": "Check service health",
+        "description": "Return the service status, name, and version.",
+        "operationId": "get_health",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/dashboard": {
+      "get": {
+        "tags": [
+          "dashboard"
+        ],
+        "summary": "Get the dashboard summary",
+        "description": "Return the overview page content.",
+        "operationId": "get_dashboard",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DashboardResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/items": {
+      "get": {
+        "tags": [
+          "items"
+        ],
+        "summary": "List items",
+        "description": "Return every application in the monorepo.",
+        "operationId": "list_items",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DashboardMetrics": {
+        "properties": {
+          "frontend_status": {
+            "$ref": "#/components/schemas/OperationalStatus"
+          },
+          "backend_status": {
+            "$ref": "#/components/schemas/OperationalStatus"
+          },
+          "total_projects": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total Projects"
+          }
+        },
+        "type": "object",
+        "required": [
+          "frontend_status",
+          "backend_status",
+          "total_projects"
+        ],
+        "title": "DashboardMetrics",
+        "description": "Headline figures shown on the overview page."
+      },
+      "DashboardResponse": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/DashboardMetrics"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "description",
+          "metrics"
+        ],
+        "title": "DashboardResponse",
+        "description": "Content of the overview page."
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "healthy",
+            "title": "Status"
+          },
+          "service": {
+            "type": "string",
+            "title": "Service"
+          },
+          "version": {
+            "type": "string",
+            "title": "Version"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "service",
+          "version"
+        ],
+        "title": "HealthResponse",
+        "description": "Liveness information for the service."
+      },
+      "Item": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Name"
+          },
+          "type": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Type"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ItemStatus"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "type",
+          "status"
+        ],
+        "title": "Item",
+        "description": "One application in the monorepo."
+      },
+      "ItemStatus": {
+        "type": "string",
+        "enum": [
+          "active",
+          "inactive"
+        ],
+        "title": "ItemStatus",
+        "description": "Lifecycle state of an item."
+      },
+      "ItemsResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Item"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "ItemsResponse",
+        "description": "A list of items and its size."
+      },
+      "OperationalStatus": {
+        "type": "string",
+        "enum": [
+          "operational",
+          "degraded"
+        ],
+        "title": "OperationalStatus",
+        "description": "Whether an application is available."
+      }
+    }
+  }
+}

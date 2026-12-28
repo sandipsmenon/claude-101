@@ -1,0 +1,41 @@
+{
+  "name": "ai-engineering-monorepo-playbook",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Reference monorepo demonstrating layered Claude Code instructions across a React frontend and a FastAPI backend",
+  "type": "module",
+  "engines": {
+    "node": "^22.22.2 || >=24.15.0"
+  },
+  "workspaces": [
+    "apps/frontend",
+    "packages/*"
+  ],
+  "prettier": "@playbook/shared-config/prettier",
+  "scripts": {
+    "dev": "concurrently --kill-others --names backend,frontend --prefix-colors cyan,yellow \"npm:dev:backend\" \"npm:dev:frontend\"",
+    "dev:frontend": "npm run dev --workspace @playbook/frontend",
+    "dev:backend": "node scripts/backend-python.mjs -m uvicorn app.main:app --reload --reload-dir app --host 127.0.0.1 --port 8000",
+    "build": "npm run build --workspace @playbook/frontend",
+    "test": "npm run test:backend && npm run test:frontend",
+    "test:frontend": "npm run test --workspace @playbook/frontend",
+    "test:backend": "node scripts/backend-python.mjs -m pytest",
+    "lint": "npm run lint:frontend && npm run lint:backend && npm run format:check",
+    "lint:frontend": "npm run lint --workspace @playbook/frontend && npm run typecheck --workspace @playbook/frontend",
+    "lint:backend": "node scripts/backend-python.mjs -m ruff check . && node scripts/backend-python.mjs -m mypy",
+    "format": "prettier --write . && node scripts/backend-python.mjs -m ruff check --fix . && node scripts/backend-python.mjs -m ruff format .",
+    "format:check": "npm run format:check:web && npm run format:check:backend",
+    "format:check:web": "prettier --check .",
+    "format:check:backend": "node scripts/backend-python.mjs -m ruff format --check .",
+    "contracts:generate": "node scripts/backend-python.mjs -m scripts.export_openapi && npm run generate --workspace @playbook/api-contracts",
+    "contracts:check": "npm run check --workspace @playbook/api-contracts",
+    "validate": "node scripts/validate-instructions.mjs"
+  },
+  "devDependencies": {
+    "@playbook/shared-config": "*",
+    "concurrently": "^10.1.0",
+    "picomatch": "^4.0.7",
+    "prettier": "^3.10.3",
+    "yaml": "^2.9.1"
+  }
+}

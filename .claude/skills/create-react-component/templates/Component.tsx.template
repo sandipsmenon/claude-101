@@ -1,0 +1,8 @@
+interface __Name__Props {
+  title: string;
+}
+
+/** What this component is for, if the name does not already say it. */
+export function __Name__({ title }: __Name__Props) {
+  return <p className="text-muted text-sm">{title}</p>;
+}
