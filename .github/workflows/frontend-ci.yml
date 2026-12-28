@@ -3,14 +3,19 @@ name: Frontend CI
 on:
   push:
     branches: [main]
-    paths: &paths
+    paths:
       - 'apps/frontend/**'
       - 'packages/**'
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/frontend-ci.yml'
   pull_request:
-    paths: *paths
+    paths:
+      - 'apps/frontend/**'
+      - 'packages/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/frontend-ci.yml'
 
 permissions:
   contents: read

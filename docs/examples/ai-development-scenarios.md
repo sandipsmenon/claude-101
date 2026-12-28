@@ -71,6 +71,7 @@ Add an endpoint that returns a single item by ID, and 404 if it does not exist. 
 - `apps/backend/app/api/routes/items.py`: `GET /items/{item_id}`
 - `apps/backend/tests/test_items.py` and `apps/backend/app/tests/test_services.py`
 - `packages/api-contracts/openapi.json` and `src/schema.d.ts`, regenerated
+- `README.md`: one row in the API table
 
 **Validate**
 
