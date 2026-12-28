@@ -12,6 +12,8 @@ on:
       - 'apps/backend/**'
       - 'packages/api-contracts/**'
       - '.github/workflows/backend-ci.yml'
+  # Allows a run without a matching change, for example on a new branch.
+  workflow_dispatch:
 
 permissions:
   contents: read
