@@ -102,11 +102,12 @@ without `make` can use `npm run dev`, `npm run test`, and so on.
 
 ## API
 
-| Endpoint                | Returns                                  |
-| ----------------------- | ---------------------------------------- |
-| `GET /api/v1/health`    | Service status, name, and version        |
-| `GET /api/v1/dashboard` | Title, description, and headline metrics |
-| `GET /api/v1/items`     | The applications in this repository      |
+| Endpoint                | Returns                                                                        |
+| ----------------------- | ------------------------------------------------------------------------------ |
+| `GET /api/v1/health`    | Service status, name, and version                                              |
+| `GET /api/v1/dashboard` | Title, description, and headline metrics                                       |
+| `GET /api/v1/items`     | The applications in this repository                                            |
+| `GET /api/v1/hosts`     | The hosts that run them, by urgency. Optional filters: `environment`, `status` |
 
 All responses are deterministic stubs. There is no database.
 
