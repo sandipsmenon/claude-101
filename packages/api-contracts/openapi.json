@@ -137,6 +137,52 @@
           }
         }
       }
+    },
+    "/api/v1/hosts/{host_id}/impact": {
+      "get": {
+        "tags": [
+          "hosts"
+        ],
+        "summary": "Get the impact of losing a host",
+        "description": "Return which projects on the host stay available without it. Nothing is changed.",
+        "operationId": "get_host_impact",
+        "parameters": [
+          {
+            "name": "host_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Host Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HostImpact"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Host not found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -283,6 +329,32 @@
         ],
         "title": "HostEnvironment",
         "description": "What a host is used for."
+      },
+      "HostImpact": {
+        "properties": {
+          "host": {
+            "$ref": "#/components/schemas/Host"
+          },
+          "projects": {
+            "items": {
+              "$ref": "#/components/schemas/ProjectImpact"
+            },
+            "type": "array",
+            "title": "Projects"
+          },
+          "all_stay_available": {
+            "type": "boolean",
+            "title": "All Stay Available"
+          }
+        },
+        "type": "object",
+        "required": [
+          "host",
+          "projects",
+          "all_stay_available"
+        ],
+        "title": "HostImpact",
+        "description": "The situation without one host."
       },
       "HostStatus": {
         "type": "string",
@@ -463,6 +535,42 @@
         ],
         "title": "OperationalStatus",
         "description": "Whether an application is available."
+      },
+      "ProjectImpact": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Name"
+          },
+          "remaining_hosts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Remaining Hosts",
+            "description": "Other hosts in the same environment that run the project and are not offline."
+          },
+          "stays_available": {
+            "type": "boolean",
+            "title": "Stays Available",
+            "description": "Whether a host remains. Says nothing about its spare capacity."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "remaining_hosts",
+          "stays_available"
+        ],
+        "title": "ProjectImpact",
+        "description": "What losing the host means for one of its projects."
       },
       "ValidationError": {
         "properties": {

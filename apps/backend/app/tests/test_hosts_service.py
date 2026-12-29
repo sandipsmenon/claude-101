@@ -3,7 +3,7 @@
 import pytest
 
 from app.schemas.hosts import HostEnvironment, HostsSummary, HostStatus, HostUsage
-from app.services.hosts_service import HostRecord, HostsService
+from app.services.hosts_service import HostNotFoundError, HostRecord, HostsService
 from app.services.items_service import ItemsService
 
 IDLE = HostUsage(cpu_percent=10, memory_percent=10)
@@ -15,9 +15,10 @@ def make_record(
     usage: HostUsage | None = IDLE,
     environment: HostEnvironment = HostEnvironment.PRODUCTION,
     project_ids: tuple[int, ...] = (),
+    host_id: int = 1,
 ) -> HostRecord:
     return HostRecord(
-        id=1, hostname=hostname, environment=environment, usage=usage, project_ids=project_ids
+        id=host_id, hostname=hostname, environment=environment, usage=usage, project_ids=project_ids
     )
 
 
@@ -130,3 +131,81 @@ def test_no_hosts_gives_an_empty_response() -> None:
 
     assert (response.hosts, response.total) == ([], 0)
     assert response.summary == HostsSummary(healthy=0, strained=0, offline=0)
+
+
+@pytest.mark.parametrize(
+    ("usage", "environment", "expected"),
+    [
+        (IDLE, HostEnvironment.PRODUCTION, ["other"]),
+        (BUSY, HostEnvironment.PRODUCTION, ["other"]),
+        (None, HostEnvironment.PRODUCTION, []),
+        (IDLE, HostEnvironment.STAGING, []),
+    ],
+    ids=["healthy", "strained", "offline", "other-environment"],
+)
+def test_impact_names_the_hosts_that_can_replace_a_host(
+    usage: HostUsage | None, environment: HostEnvironment, expected: list[str]
+) -> None:
+    service = make_service(
+        make_record("lost", project_ids=(1,), host_id=1),
+        make_record("other", usage, environment, project_ids=(1,), host_id=2),
+    )
+
+    [project] = service.get_host_impact(1).projects
+
+    assert project.remaining_hosts == expected
+    assert project.stays_available is bool(expected)
+
+
+def test_impact_lists_remaining_hosts_alphabetically() -> None:
+    service = make_service(
+        make_record("web-1", project_ids=(1,), host_id=1),
+        make_record("web-3", BUSY, project_ids=(1,), host_id=3),
+        make_record("web-2", IDLE, project_ids=(1,), host_id=2),
+    )
+
+    [project] = service.get_host_impact(1).projects
+
+    assert project.remaining_hosts == ["web-2", "web-3"]
+
+
+def test_impact_when_every_project_is_covered() -> None:
+    service = make_service(
+        make_record("lost", project_ids=(1, 2), host_id=1),
+        make_record("other", project_ids=(1, 2), host_id=2),
+    )
+
+    impact = service.get_host_impact(1)
+
+    assert [project.stays_available for project in impact.projects] == [True, True]
+    assert impact.all_stay_available is True
+
+
+def test_impact_when_one_project_is_not_covered() -> None:
+    service = make_service(
+        make_record("lost", project_ids=(1, 2), host_id=1),
+        make_record("other", project_ids=(1,), host_id=2),
+    )
+
+    impact = service.get_host_impact(1)
+
+    assert [project.stays_available for project in impact.projects] == [True, False]
+    assert impact.all_stay_available is False
+
+
+def test_impact_of_a_host_without_projects() -> None:
+    impact = make_service(make_record(project_ids=())).get_host_impact(1)
+
+    assert (impact.projects, impact.all_stay_available) == ([], True)
+
+
+def test_impact_of_a_host_that_is_already_offline() -> None:
+    impact = make_service(make_record(usage=None, project_ids=(1,))).get_host_impact(1)
+
+    assert impact.host.status is HostStatus.OFFLINE
+    assert [project.stays_available for project in impact.projects] == [False]
+
+
+def test_impact_of_an_unknown_host() -> None:
+    with pytest.raises(HostNotFoundError):
+        make_service(make_record(host_id=1)).get_host_impact(2)
