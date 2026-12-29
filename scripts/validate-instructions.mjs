@@ -58,7 +58,9 @@ const files = execFileSync('git', ['ls-files', '--cached', '--others', '--exclud
   encoding: 'utf8',
 })
   .split('\n')
-  .filter((file) => file && existsSync(file));
+  .filter((file) => file && existsSync(file))
+  // Generated skills, and archived changes: history may mention files that no longer exist.
+  .filter((file) => !/^(\.agents|openspec\/changes\/archive)\//.test(file));
 const matching = (pattern) => files.filter((file) => pattern.test(file));
 const read = (file) => readFileSync(file, 'utf8');
 

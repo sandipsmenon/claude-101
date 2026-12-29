@@ -6,15 +6,15 @@ starts in the repository root, and discard the changes afterwards with Git.
 In every scenario, the root `CLAUDE.md` and `rules/general.md` are already loaded. The tables list what is added
 to them.
 
-| Scenario                                                                 | Skill                                         | Agent               |
-| ------------------------------------------------------------------------ | --------------------------------------------- | ------------------- |
-| [1. React component](#scenario-1-create-a-react-component)               | `create-react-component`                      | Optional            |
-| [2. FastAPI endpoint](#scenario-2-create-a-fastapi-endpoint)             | `add-api-endpoint`                            | Optional            |
-| [3. Page with an endpoint](#scenario-3-add-a-page-that-uses-an-endpoint) | `create-python-api`, `create-react-component` | One after the other |
-| [4. Tests](#scenario-4-write-tests-for-existing-functionality)           | `write-tests`                                 | `test-engineer`     |
-| [5. Refactoring](#scenario-5-refactor-a-backend-service)                 | `refactor-code`                               | No                  |
-| [6. Review](#scenario-6-review-code-for-security-and-maintainability)    | `code-review`                                 | `code-reviewer`     |
-| [7. New application](#scenario-7-add-an-independent-application)         | None                                          | No                  |
+| Scenario                                                                 | Skill                                       | Agent               |
+| ------------------------------------------------------------------------ | ------------------------------------------- | ------------------- |
+| [1. React component](#scenario-1-create-a-react-component)               | `create-react-component`                    | Optional            |
+| [2. FastAPI endpoint](#scenario-2-create-a-fastapi-endpoint)             | `add-api-endpoint`                          | Optional            |
+| [3. Page with an endpoint](#scenario-3-add-a-page-that-uses-an-endpoint) | `openspec-propose`, `openspec-apply-change` | One after the other |
+| [4. Tests](#scenario-4-write-tests-for-existing-functionality)           | `write-tests`                               | `test-engineer`     |
+| [5. Refactoring](#scenario-5-refactor-a-backend-service)                 | `refactor-code`                             | No                  |
+| [6. Review](#scenario-6-review-code-for-security-and-maintainability)    | `code-review`                               | `code-reviewer`     |
+| [7. New application](#scenario-7-add-an-independent-application)         | None                                        | No                  |
 
 ## Scenario 1: Create a React component
 
@@ -92,18 +92,19 @@ says what to do.
 **Prompt**
 
 ```text
-/implement-feature a Deployments page that lists deployments with project, environment, and status, from a new API
+/openspec-propose a Deployments page that lists deployments with project, environment, and status, from a new API
 ```
 
-| Aspect      | In this scenario                                                                |
-| ----------- | ------------------------------------------------------------------------------- |
-| `CLAUDE.md` | First `apps/backend/CLAUDE.md`, then `apps/frontend/CLAUDE.md`                  |
-| Rules       | `backend.md`, `frontend.md`, `security.md`, `testing.md`                        |
-| Skills      | `create-python-api`, then `create-react-component` for the panel                |
-| Agent       | Possible, one after the other: `backend-specialist`, then `frontend-specialist` |
+| Aspect      | In this scenario                                                                                    |
+| ----------- | --------------------------------------------------------------------------------------------------- |
+| `CLAUDE.md` | First `apps/backend/CLAUDE.md`, then `apps/frontend/CLAUDE.md`                                      |
+| Rules       | `backend.md`, `frontend.md`, `security.md`, `testing.md`                                            |
+| Skills      | `openspec-propose` for the plan. While applying: `create-python-api`, then `create-react-component` |
+| Agent       | Possible, one after the other: `backend-specialist`, then `frontend-specialist`                     |
 
 **Expected changes**
 
+- `openspec/changes/<name>/`: the plan, before any code
 - Backend: schema, service, route, dependency, registration in `app/api/router.py`, and tests
 - `packages/api-contracts/`: regenerated files, and new names in `src/index.ts`
 - Frontend: service function, query key, hook, `DeploymentsPanel.tsx`, `DeploymentsPage.tsx`, the route in
@@ -121,7 +122,8 @@ make dev
 
 Open <http://localhost:5173/deployments>. Then stop the backend, and check the error state.
 
-**Notice** that the command asks for approval of the plan, because the feature affects two projects. Do not run the
+**Notice** that the skill writes a plan to `openspec/changes/` and stops. Review it, then start
+`/openspec-apply-change`. [Spec-driven development](../guides/spec-driven-development.md) explains each step. Do not run the
 two agents at the same time: the frontend needs types that exist only after the backend is finished.
 
 ## Scenario 4: Write tests for existing functionality

@@ -27,6 +27,11 @@ What each directory is for, what may depend on what, and where a new file belong
 ├── packages/
 │   ├── api-contracts/            Generated API types
 │   └── shared-config/            Prettier and TypeScript settings
+├── openspec/
+│   ├── config.yaml               Constraints for every plan
+│   ├── specs/                    What the system does now
+│   └── changes/                  Planned, active, and archived changes
+├── .agents/skills/               Skills written by OpenSpec, linked from .claude/skills/
 ├── docs/
 ├── scripts/                      Setup and validation for the whole repository
 └── .github/workflows/
@@ -52,6 +57,7 @@ apps/frontend ──► packages/api-contracts ◄── generated from ── a
 | Code that might be shared one day    | The application that needs it now       |
 | A script for the whole repository    | `scripts/`                              |
 | A script for one project             | That project                            |
+| Requirements for a larger feature    | A change in `openspec/changes/`         |
 | An instruction for one project       | That project's `CLAUDE.md`              |
 | An instruction for one type of file  | A rule in `.claude/rules/` with `paths` |
 

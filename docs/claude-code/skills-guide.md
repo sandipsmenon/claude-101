@@ -16,6 +16,9 @@ The format is described in the [official documentation](https://code.claude.com/
 | `documentation`          | Write or correct documentation                     | ADR template                         |
 | `refactor-code`          | Improve structure without changing behaviour       | —                                    |
 
+The `openspec-*` skills come from OpenSpec and are updated by its tool. See
+[Spec-driven development](../guides/spec-driven-development.md).
+
 ## Use a skill
 
 **Let Claude choose.** Describe the task. Claude compares it with the descriptions:
@@ -66,12 +69,12 @@ Code. `make validate` checks it.
 
 Files in `.claude/commands/` also become slash commands:
 
-| Command                 | Example                                        | Effect                                 |
-| ----------------------- | ---------------------------------------------- | -------------------------------------- |
-| `/review`               | `/review apps/backend`                         | Delegates to the `code-reviewer` agent |
-| `/test`                 | `/test` or `/test frontend`                    | Runs the tests that match your changes |
-| `/implement-feature`    | `/implement-feature filter projects by status` | Plans, builds, verifies, and documents |
-| `/explain-architecture` | `/explain-architecture the API contract`       | Explains with references to the code   |
+| Command                 | Example                                  | Effect                                    |
+| ----------------------- | ---------------------------------------- | ----------------------------------------- |
+| `/review`               | `/review apps/backend`                   | Delegates to the `code-reviewer` agent    |
+| `/test`                 | `/test` or `/test frontend`              | Runs the tests that match your changes    |
+| `/implement-feature`    | `/implement-feature show the item count` | Builds a small feature, from plan to docs |
+| `/explain-architecture` | `/explain-architecture the API contract` | Explains with references to the code      |
 
 Custom commands have been merged into skills. The files continue to work and accept the same frontmatter,
 except `name` and `paths`. The differences:
