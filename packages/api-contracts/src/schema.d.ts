@@ -64,6 +64,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/hosts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List hosts
+         * @description Return the hosts that run the projects, the ones that need attention first.
+         *
+         *     The data is illustrative: no real machine is measured.
+         */
+        get: operations["list_hosts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -89,6 +111,11 @@ export interface components {
             description: string;
             metrics: components["schemas"]["DashboardMetrics"];
         };
+        /** HTTPValidationError */
+        HTTPValidationError: {
+            /** Detail */
+            detail?: components["schemas"]["ValidationError"][];
+        };
         /**
          * HealthResponse
          * @description Liveness information for the service.
@@ -103,6 +130,77 @@ export interface components {
             service: string;
             /** Version */
             version: string;
+        };
+        /**
+         * Host
+         * @description One machine that runs projects.
+         */
+        Host: {
+            /** Id */
+            id: number;
+            /** Hostname */
+            hostname: string;
+            environment: components["schemas"]["HostEnvironment"];
+            status: components["schemas"]["HostStatus"];
+            /** @description Null when the host cannot be reached. */
+            usage: components["schemas"]["HostUsage"] | null;
+            /** Projects */
+            projects: components["schemas"]["HostedProject"][];
+        };
+        /**
+         * HostEnvironment
+         * @description What a host is used for.
+         * @enum {string}
+         */
+        HostEnvironment: "production" | "staging" | "development";
+        /**
+         * HostStatus
+         * @description Condition of a host, derived from its usage.
+         * @enum {string}
+         */
+        HostStatus: "healthy" | "strained" | "offline";
+        /**
+         * HostUsage
+         * @description Share of a host's capacity that is in use.
+         */
+        HostUsage: {
+            /** Cpu Percent */
+            cpu_percent: number;
+            /** Memory Percent */
+            memory_percent: number;
+        };
+        /**
+         * HostedProject
+         * @description A project that runs on a host, as named by the items resource.
+         */
+        HostedProject: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+        };
+        /**
+         * HostsResponse
+         * @description The matching hosts, the ones that need attention first.
+         */
+        HostsResponse: {
+            /** Hosts */
+            hosts: components["schemas"]["Host"][];
+            /** Total */
+            total: number;
+            summary: components["schemas"]["HostsSummary"];
+        };
+        /**
+         * HostsSummary
+         * @description Number of returned hosts in each condition.
+         */
+        HostsSummary: {
+            /** Healthy */
+            healthy: number;
+            /** Strained */
+            strained: number;
+            /** Offline */
+            offline: number;
         };
         /**
          * Item
@@ -139,6 +237,19 @@ export interface components {
          * @enum {string}
          */
         OperationalStatus: "operational" | "degraded";
+        /** ValidationError */
+        ValidationError: {
+            /** Location */
+            loc: (string | number)[];
+            /** Message */
+            msg: string;
+            /** Error Type */
+            type: string;
+            /** Input */
+            input?: unknown;
+            /** Context */
+            ctx?: Record<string, never>;
+        };
     };
     responses: never;
     parameters: never;
@@ -204,6 +315,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ItemsResponse"];
+                };
+            };
+        };
+    };
+    list_hosts: {
+        parameters: {
+            query?: {
+                environment?: components["schemas"]["HostEnvironment"] | null;
+                status?: components["schemas"]["HostStatus"] | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HostsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

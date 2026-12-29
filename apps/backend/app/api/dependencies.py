@@ -11,6 +11,7 @@ from fastapi import Depends
 from app.core.config import Settings, get_settings
 from app.services.dashboard_service import DashboardService
 from app.services.health_service import HealthService
+from app.services.hosts_service import HostsService
 from app.services.items_service import ItemsService
 
 SettingsDep = Annotated[Settings, Depends(get_settings)]
@@ -35,4 +36,10 @@ def get_dashboard_service(items_service: ItemsServiceDep) -> DashboardService:
     return DashboardService(items_service)
 
 
+def get_hosts_service(items_service: ItemsServiceDep) -> HostsService:
+    """Provide the hosts service."""
+    return HostsService(items_service)
+
+
+HostsServiceDep = Annotated[HostsService, Depends(get_hosts_service)]
 DashboardServiceDep = Annotated[DashboardService, Depends(get_dashboard_service)]

@@ -71,6 +71,72 @@
           }
         }
       }
+    },
+    "/api/v1/hosts": {
+      "get": {
+        "tags": [
+          "hosts"
+        ],
+        "summary": "List hosts",
+        "description": "Return the hosts that run the projects, the ones that need attention first.\n\nThe data is illustrative: no real machine is measured.",
+        "operationId": "list_hosts",
+        "parameters": [
+          {
+            "name": "environment",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/HostEnvironment"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Environment"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/HostStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HostsResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -121,6 +187,19 @@
         "title": "DashboardResponse",
         "description": "Content of the overview page."
       },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
       "HealthResponse": {
         "properties": {
           "status": {
@@ -145,6 +224,173 @@
         ],
         "title": "HealthResponse",
         "description": "Liveness information for the service."
+      },
+      "Host": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Id"
+          },
+          "hostname": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Hostname"
+          },
+          "environment": {
+            "$ref": "#/components/schemas/HostEnvironment"
+          },
+          "status": {
+            "$ref": "#/components/schemas/HostStatus"
+          },
+          "usage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HostUsage"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when the host cannot be reached."
+          },
+          "projects": {
+            "items": {
+              "$ref": "#/components/schemas/HostedProject"
+            },
+            "type": "array",
+            "title": "Projects"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "hostname",
+          "environment",
+          "status",
+          "usage",
+          "projects"
+        ],
+        "title": "Host",
+        "description": "One machine that runs projects."
+      },
+      "HostEnvironment": {
+        "type": "string",
+        "enum": [
+          "production",
+          "staging",
+          "development"
+        ],
+        "title": "HostEnvironment",
+        "description": "What a host is used for."
+      },
+      "HostStatus": {
+        "type": "string",
+        "enum": [
+          "healthy",
+          "strained",
+          "offline"
+        ],
+        "title": "HostStatus",
+        "description": "Condition of a host, derived from its usage."
+      },
+      "HostUsage": {
+        "properties": {
+          "cpu_percent": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Cpu Percent"
+          },
+          "memory_percent": {
+            "type": "integer",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Memory Percent"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cpu_percent",
+          "memory_percent"
+        ],
+        "title": "HostUsage",
+        "description": "Share of a host's capacity that is in use."
+      },
+      "HostedProject": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "HostedProject",
+        "description": "A project that runs on a host, as named by the items resource."
+      },
+      "HostsResponse": {
+        "properties": {
+          "hosts": {
+            "items": {
+              "$ref": "#/components/schemas/Host"
+            },
+            "type": "array",
+            "title": "Hosts"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/HostsSummary"
+          }
+        },
+        "type": "object",
+        "required": [
+          "hosts",
+          "total",
+          "summary"
+        ],
+        "title": "HostsResponse",
+        "description": "The matching hosts, the ones that need attention first."
+      },
+      "HostsSummary": {
+        "properties": {
+          "healthy": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Healthy"
+          },
+          "strained": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Strained"
+          },
+          "offline": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Offline"
+          }
+        },
+        "type": "object",
+        "required": [
+          "healthy",
+          "strained",
+          "offline"
+        ],
+        "title": "HostsSummary",
+        "description": "Number of returned hosts in each condition."
       },
       "Item": {
         "properties": {
@@ -217,6 +463,46 @@
         ],
         "title": "OperationalStatus",
         "description": "Whether an application is available."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
       }
     }
   }

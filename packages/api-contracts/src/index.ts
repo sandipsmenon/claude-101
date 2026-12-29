@@ -14,6 +14,13 @@ export type DashboardMetrics = Schemas['DashboardMetrics'];
 export type ItemsResponse = Schemas['ItemsResponse'];
 export type Item = Schemas['Item'];
 export type ItemStatus = Schemas['ItemStatus'];
+export type HostsResponse = Schemas['HostsResponse'];
+export type HostsSummary = Schemas['HostsSummary'];
+export type Host = Schemas['Host'];
+export type HostEnvironment = Schemas['HostEnvironment'];
+export type HostStatus = Schemas['HostStatus'];
+export type HostUsage = Schemas['HostUsage'];
+export type HostedProject = Schemas['HostedProject'];
 export type OperationalStatus = Schemas['OperationalStatus'];
 
 /** Every path the backend serves, for example `/api/v1/health`. */
