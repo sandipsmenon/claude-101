@@ -20,6 +20,8 @@ export type Host = Schemas['Host'];
 export type HostEnvironment = Schemas['HostEnvironment'];
 export type HostStatus = Schemas['HostStatus'];
 export type HostUsage = Schemas['HostUsage'];
+export type HostImpact = Schemas['HostImpact'];
+export type ProjectImpact = Schemas['ProjectImpact'];
 export type HostedProject = Schemas['HostedProject'];
 export type OperationalStatus = Schemas['OperationalStatus'];
 

@@ -1,4 +1,4 @@
-"""HTTP tests for GET /api/v1/hosts."""
+"""HTTP tests for the hosts resource."""
 
 import pytest
 from fastapi.testclient import TestClient
@@ -45,9 +45,17 @@ def test_list_hosts_returns_documented_response(client: TestClient) -> None:
                 "usage": {"cpu_percent": 42, "memory_percent": 58},
                 "projects": [FRONTEND],
             },
+            {
+                "id": 5,
+                "hostname": "web-prod-2",
+                "environment": "production",
+                "status": "healthy",
+                "usage": {"cpu_percent": 35, "memory_percent": 49},
+                "projects": [FRONTEND],
+            },
         ],
-        "total": 4,
-        "summary": {"healthy": 2, "strained": 1, "offline": 1},
+        "total": 5,
+        "summary": {"healthy": 3, "strained": 1, "offline": 1},
     }
 
 
@@ -69,7 +77,7 @@ def test_projects_match_the_items_resource(client: TestClient) -> None:
 @pytest.mark.parametrize(
     ("query", "expected"),
     [
-        ("environment=production", ["api-prod-1", "web-prod-1"]),
+        ("environment=production", ["api-prod-1", "web-prod-1", "web-prod-2"]),
         ("status=offline", ["spare-dev-1"]),
         ("environment=production&status=strained", ["api-prod-1"]),
     ],
@@ -102,3 +110,42 @@ def test_list_hosts_rejects_unsupported_filters(
 
     assert response.status_code == 422
     assert response.json()["detail"][0]["loc"] == ["query", parameter]
+
+
+def test_get_host_impact_returns_documented_response(client: TestClient) -> None:
+    response = client.get("/api/v1/hosts/1/impact")
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "host": {
+            "id": 1,
+            "hostname": "web-prod-1",
+            "environment": "production",
+            "status": "healthy",
+            "usage": {"cpu_percent": 42, "memory_percent": 58},
+            "projects": [FRONTEND],
+        },
+        "projects": [FRONTEND | {"remaining_hosts": ["web-prod-2"], "stays_available": True}],
+        "all_stay_available": True,
+    }
+
+
+def test_host_impact_shows_the_host_as_in_the_list(client: TestClient) -> None:
+    for host in client.get("/api/v1/hosts").json()["hosts"]:
+        impact = client.get(f"/api/v1/hosts/{host['id']}/impact").json()
+
+        assert impact["host"] == host
+
+
+def test_get_host_impact_rejects_an_unknown_host(client: TestClient) -> None:
+    response = client.get("/api/v1/hosts/999/impact")
+
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Host not found"}
+
+
+def test_get_host_impact_rejects_an_invalid_identifier(client: TestClient) -> None:
+    response = client.get("/api/v1/hosts/web-prod-1/impact")
+
+    assert response.status_code == 422
+    assert response.json()["detail"][0]["loc"] == ["path", "host_id"]

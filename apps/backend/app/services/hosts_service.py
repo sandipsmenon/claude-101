@@ -7,10 +7,12 @@ from app.schemas.hosts import (
     Host,
     HostedProject,
     HostEnvironment,
+    HostImpact,
     HostsResponse,
     HostsSummary,
     HostStatus,
     HostUsage,
+    ProjectImpact,
 )
 from app.services.items_service import ItemsService
 
@@ -18,6 +20,10 @@ STRAINED_FROM_PERCENT = 80
 
 # Hosts that need attention first.
 _STATUS_ORDER = (HostStatus.OFFLINE, HostStatus.STRAINED, HostStatus.HEALTHY)
+
+
+class HostNotFoundError(LookupError):
+    """No host has the requested ID."""
 
 
 @dataclass(frozen=True)
@@ -61,6 +67,13 @@ _HOSTS: tuple[HostRecord, ...] = (
         usage=None,
         project_ids=(),
     ),
+    HostRecord(
+        id=5,
+        hostname="web-prod-2",
+        environment=HostEnvironment.PRODUCTION,
+        usage=HostUsage(cpu_percent=35, memory_percent=49),
+        project_ids=(1,),
+    ),
 )
 
 
@@ -85,6 +98,37 @@ class HostsService:
         ]
         hosts.sort(key=lambda host: (_STATUS_ORDER.index(host.status), host.hostname))
         return HostsResponse(hosts=hosts, total=len(hosts), summary=_summarize(hosts))
+
+    def get_host_impact(self, host_id: int) -> HostImpact:
+        """Return which projects stay available without the host."""
+        hosts = self.list_hosts().hosts
+        host = next((host for host in hosts if host.id == host_id), None)
+        if host is None:
+            raise HostNotFoundError(host_id)
+
+        replacements = [
+            other
+            for other in hosts
+            if other.id != host.id
+            and other.environment is host.environment
+            and other.status is not HostStatus.OFFLINE
+        ]
+        projects = [_assess(project, replacements) for project in host.projects]
+        return HostImpact(
+            host=host,
+            projects=projects,
+            all_stay_available=all(project.stays_available for project in projects),
+        )
+
+
+def _assess(project: HostedProject, replacements: list[Host]) -> ProjectImpact:
+    remaining = sorted(host.hostname for host in replacements if project in host.projects)
+    return ProjectImpact(
+        id=project.id,
+        name=project.name,
+        remaining_hosts=remaining,
+        stays_available=bool(remaining),
+    )
 
 
 def _to_host(record: HostRecord, project_names: dict[int, str]) -> Host:

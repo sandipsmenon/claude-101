@@ -86,6 +86,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/hosts/{host_id}/impact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the impact of losing a host
+         * @description Return which projects on the host stay available without it. Nothing is changed.
+         */
+        get: operations["get_host_impact"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -153,6 +173,17 @@ export interface components {
          * @enum {string}
          */
         HostEnvironment: "production" | "staging" | "development";
+        /**
+         * HostImpact
+         * @description The situation without one host.
+         */
+        HostImpact: {
+            host: components["schemas"]["Host"];
+            /** Projects */
+            projects: components["schemas"]["ProjectImpact"][];
+            /** All Stay Available */
+            all_stay_available: boolean;
+        };
         /**
          * HostStatus
          * @description Condition of a host, derived from its usage.
@@ -237,6 +268,26 @@ export interface components {
          * @enum {string}
          */
         OperationalStatus: "operational" | "degraded";
+        /**
+         * ProjectImpact
+         * @description What losing the host means for one of its projects.
+         */
+        ProjectImpact: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /**
+             * Remaining Hosts
+             * @description Other hosts in the same environment that run the project and are not offline.
+             */
+            remaining_hosts: string[];
+            /**
+             * Stays Available
+             * @description Whether a host remains. Says nothing about its spare capacity.
+             */
+            stays_available: boolean;
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -339,6 +390,44 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["HostsResponse"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_host_impact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                host_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HostImpact"];
+                };
+            };
+            /** @description Host not found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

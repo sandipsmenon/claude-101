@@ -60,3 +60,22 @@ class HostsResponse(BaseModel):
     hosts: list[Host]
     total: int = Field(ge=0)
     summary: HostsSummary
+
+
+class ProjectImpact(HostedProject):
+    """What losing the host means for one of its projects."""
+
+    remaining_hosts: list[str] = Field(
+        description="Other hosts in the same environment that run the project and are not offline."
+    )
+    stays_available: bool = Field(
+        description="Whether a host remains. Says nothing about its spare capacity."
+    )
+
+
+class HostImpact(BaseModel):
+    """The situation without one host."""
+
+    host: Host
+    projects: list[ProjectImpact]
+    all_stay_available: bool
