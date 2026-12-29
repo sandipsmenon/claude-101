@@ -22,6 +22,26 @@ describe('apiGet', () => {
     expect(fetchMock).toHaveBeenCalledWith('http://api.test/api/v1/health', expect.anything());
   });
 
+  it('fills in and encodes path parameters', async () => {
+    const fetchMock = mockApi();
+
+    await apiGet('/api/v1/hosts/{host_id}/impact', undefined, { host_id: 'a/b' });
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      'http://api.test/api/v1/hosts/a%2Fb/impact',
+      expect.anything(),
+    );
+  });
+
+  it('rejects a path parameter without a value', async () => {
+    const fetchMock = mockApi();
+
+    await expect(apiGet('/api/v1/hosts/{host_id}/impact')).rejects.toThrow(
+      'No value for "host_id"',
+    );
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('reports the status code when the API answers with an error', async () => {
     mockApi({ '/api/v1/health': () => new Response('', { status: 503 }) });
 

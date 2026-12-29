@@ -4,9 +4,13 @@ type Tone = 'ok' | 'bad' | 'neutral';
 
 const TONE_BY_STATUS: Record<string, Tone> = {
   active: 'ok',
+  available: 'ok',
   healthy: 'ok',
   operational: 'ok',
   degraded: 'bad',
+  offline: 'bad',
+  strained: 'bad',
+  unavailable: 'bad',
   unreachable: 'bad',
 };
 

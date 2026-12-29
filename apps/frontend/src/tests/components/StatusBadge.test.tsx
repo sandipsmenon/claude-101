@@ -8,4 +8,15 @@ describe('StatusBadge', () => {
 
     expect(screen.getByText(new RegExp(status.replaceAll('_', ' '), 'i'))).toBeInTheDocument();
   });
+
+  it.each([
+    ['strained', 'text-bad'],
+    ['offline', 'text-bad'],
+    ['unavailable', 'text-bad'],
+    ['available', 'text-ok'],
+  ])('shows %s in the tone %s', (status, tone) => {
+    render(<StatusBadge status={status} />);
+
+    expect(screen.getByText(new RegExp(`^${status}$`, 'i'))).toHaveClass(tone);
+  });
 });

@@ -19,6 +19,25 @@ describe('App', () => {
     );
   });
 
+  it('leads from the navigation to a host and back to the list', async () => {
+    mockApi();
+    renderWithProviders(<App />);
+    const navLink = screen.getByRole('link', { name: 'Hosts' });
+
+    await userEvent.click(navLink);
+    expect(screen.getByRole('heading', { level: 1, name: 'Hosts' })).toBeInTheDocument();
+    expect(navLink).toHaveAttribute('aria-current', 'page');
+
+    (await screen.findByRole('link', { name: 'api-prod-1' })).focus();
+    await userEvent.keyboard('{Enter}');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'api-prod-1' }),
+    ).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('link', { name: 'All hosts' }));
+    expect(screen.getByRole('heading', { level: 1, name: 'Hosts' })).toBeInTheDocument();
+  });
+
   it('reports an unreachable API in the header', async () => {
     mockApi({ '/api/v1/health': () => Promise.reject(new TypeError('Failed to fetch')) });
     renderWithProviders(<App />, { route: '/projects' });
