@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatJson, formatLabel } from '../../utils/format';
+import { formatJson, formatLabel, formatPercent } from '../../utils/format';
 
 describe('formatLabel', () => {
   it.each([
@@ -8,6 +8,15 @@ describe('formatLabel', () => {
     ['', ''],
   ])('formats %j as %j', (value, expected) => {
     expect(formatLabel(value)).toBe(expected);
+  });
+});
+
+describe('formatPercent', () => {
+  it.each([
+    [0, '0%'],
+    [undefined, 'Unknown'],
+  ])('formats %j as %j', (value, expected) => {
+    expect(formatPercent(value)).toBe(expected);
   });
 });
 

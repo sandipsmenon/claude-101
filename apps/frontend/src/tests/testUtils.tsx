@@ -3,7 +3,16 @@ import { render } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { MemoryRouter } from 'react-router';
 import { vi } from 'vitest';
-import type { ApiPath, DashboardResponse, HealthResponse, Item, ItemsResponse } from '../types/api';
+import type {
+  ApiPath,
+  DashboardResponse,
+  HealthResponse,
+  Host,
+  HostImpact,
+  HostsResponse,
+  Item,
+  ItemsResponse,
+} from '../types/api';
 
 export const healthFixture: HealthResponse = {
   status: 'healthy',
@@ -24,20 +33,65 @@ export const itemsFixture: Item[] = [
 
 const itemsResponse: ItemsResponse = { items: itemsFixture, total: itemsFixture.length };
 
+const strainedHost: Host = {
+  id: 2,
+  hostname: 'api-prod-1',
+  environment: 'production',
+  status: 'strained',
+  usage: { cpu_percent: 71, memory_percent: 86 },
+  projects: [
+    { id: 1, name: 'Frontend Application' },
+    { id: 2, name: 'Backend Application' },
+  ],
+};
+
+export const hostsFixture: HostsResponse = {
+  hosts: [
+    {
+      id: 4,
+      hostname: 'spare-dev-1',
+      environment: 'development',
+      status: 'offline',
+      usage: null,
+      projects: [],
+    },
+    strainedHost,
+  ],
+  total: 2,
+  summary: { healthy: 0, strained: 1, offline: 1 },
+};
+
+/** One project stays available without the host, and the other does not. */
+export const hostImpactFixture: HostImpact = {
+  host: strainedHost,
+  projects: [
+    { id: 1, name: 'Frontend Application', remaining_hosts: ['web-2'], stays_available: true },
+    { id: 2, name: 'Backend Application', remaining_hosts: [], stays_available: false },
+  ],
+  all_stay_available: false,
+};
+
 type Responder = () => Response | Promise<Response>;
 
 const DEFAULT_RESPONDERS: Partial<Record<ApiPath, Responder>> = {
   '/api/v1/health': () => Response.json(healthFixture),
   '/api/v1/dashboard': () => Response.json(dashboardFixture),
   '/api/v1/items': () => Response.json(itemsResponse),
+  '/api/v1/hosts': () => Response.json(hostsFixture),
+  '/api/v1/hosts/{host_id}/impact': () => Response.json(hostImpactFixture),
 };
+
+/** Whether an address belongs to a contract path. `{name}` stands for any single segment. */
+function matchesPath(pathname: string, path: string): boolean {
+  return new RegExp(`^${path.replace(/\{\w+\}/g, '[^/]+')}$`).test(pathname);
+}
 
 /** Replace the network with successful responses. Override paths to test other states. */
 export function mockApi(overrides: Partial<Record<ApiPath, Responder>> = {}) {
-  const responders: Record<string, Responder | undefined> = { ...DEFAULT_RESPONDERS, ...overrides };
+  const responders = Object.entries({ ...DEFAULT_RESPONDERS, ...overrides });
   const fetchMock = vi.fn(async (input: string | URL | Request) => {
     const url = new URL(input instanceof Request ? input.url : input);
-    const responder = responders[url.pathname];
+    const responder = responders.find(([path]) => matchesPath(url.pathname, path))?.[1];
     if (!responder) throw new Error(`No mock for ${url.pathname}`);
     return responder();
   });

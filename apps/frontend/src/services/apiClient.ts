@@ -19,9 +19,22 @@ function getBaseUrl(): string {
   return baseUrl.replace(/\/+$/, '');
 }
 
+/** Replace each `{name}` in a contract path, for example `/hosts/{host_id}`, with its value. */
+function fillPath(path: ApiPath, params: Record<string, string>): string {
+  return path.replace(/\{(\w+)\}/g, (_, name: string) => {
+    const value = params[name];
+    if (!value) throw new Error(`No value for "${name}" in ${path}.`);
+    return encodeURIComponent(value);
+  });
+}
+
 /** The only function in the app that calls `fetch`. */
-export async function apiGet<T>(path: ApiPath, signal?: AbortSignal): Promise<ApiResult<T>> {
-  const url = `${getBaseUrl()}${path}`;
+export async function apiGet<T>(
+  path: ApiPath,
+  signal?: AbortSignal,
+  params: Record<string, string> = {},
+): Promise<ApiResult<T>> {
+  const url = `${getBaseUrl()}${fillPath(path, params)}`;
   const startedAt = performance.now();
 
   let response: Response;

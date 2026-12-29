@@ -2,8 +2,8 @@
 
 ## Purpose
 
-Lets API clients see the hosts that run the monorepo's projects, find the ones that need attention, and learn
-which projects are affected.
+Lets API clients and users of the dashboard see the hosts that run the monorepo's projects, find the ones that need
+attention, and learn which projects are affected.
 
 ## Requirements
 
