@@ -11,10 +11,12 @@ you change anything.
 
 1. Create a branch with a short, descriptive name, such as `add-item-detail`.
 2. Read the `CLAUDE.md` of the project you are changing. The conventions apply to people too.
-3. Make the change with its tests. Keep it to one purpose.
-4. If you changed the API, run `make contracts` and commit the generated files.
-5. Run `make format`, then `make check`.
-6. Commit with an imperative subject of at most 72 characters: `Add item detail endpoint`.
+3. For a larger feature, [plan it with OpenSpec](docs/guides/spec-driven-development.md) and have the
+   plan reviewed first.
+4. Make the change with its tests. Keep it to one purpose.
+5. If you changed the API, run `make contracts` and commit the generated files.
+6. Run `make format`, then `make check`.
+7. Commit with an imperative subject of at most 72 characters: `Add item detail endpoint`.
 
 ## Open a pull request
 

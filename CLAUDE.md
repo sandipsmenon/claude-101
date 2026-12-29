@@ -13,6 +13,7 @@ The applications are deliberately small. The instruction system is the product, 
 | `packages/api-contracts/` | OpenAPI document and generated TS types | Generated from the backend                        |
 | `packages/shared-config/` | Prettier and TypeScript base config     | JSON, JavaScript                                  |
 | `docs/`                   | Architecture, guides, ADRs              | Markdown                                          |
+| `openspec/`               | Feature specs and planned changes       | Markdown, managed by OpenSpec                     |
 
 ## Boundaries
 
@@ -54,6 +55,16 @@ Run from the repository root. Each `make` target wraps an `npm run` script of a 
   files you have not opened yet, read its `CLAUDE.md`.
 - File-type conventions: `.claude/rules/`. A rule with `paths` loads when you touch a matching file.
 - Workflows: `.claude/skills/`. Use the matching skill instead of improvising the steps.
+
+## Plan features with OpenSpec
+
+- A feature that spans both applications or has unclear requirements starts as a change in
+  `openspec/changes/`, written with the `openspec-propose` skill. So does any change to behaviour that
+  `openspec/specs/` describes. Smaller work, such as one clear endpoint, does not need one.
+- A person reviews the plan before any code is written. Then use `openspec-apply-change`.
+- `openspec/specs/` says what the system does now. Read the relevant spec before changing behaviour.
+- The CLI is a pinned development dependency. A session hook puts it on the `PATH`. If `openspec` is not
+  found, run `npx openspec`.
 
 ## Skills and agents
 

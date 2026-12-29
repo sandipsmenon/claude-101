@@ -38,6 +38,7 @@ Open Claude Code in the repository root and try these:
 | `Read apps/frontend/src/App.tsx`, then `/context all`     | The frontend's `CLAUDE.md` and matching rules have joined    |
 | `/explain-architecture how the items table gets its data` | A command with an argument                                   |
 | `/create-react-component CopyButton copies the response`  | A skill that follows this repository's conventions           |
+| `/openspec-propose <a new requirement>`                   | A reviewed specification before any code is written          |
 | `/review`                                                 | A command that delegates to an agent with its own context    |
 
 [AI development scenarios](docs/examples/ai-development-scenarios.md) walks through seven complete tasks.
@@ -73,6 +74,7 @@ These files add to each other. A nearer `CLAUDE.md` does **not** replace the one
 ├── packages/
 │   ├── api-contracts/      OpenAPI document and the TypeScript types generated from it
 │   └── shared-config/      Prettier and TypeScript configuration
+├── openspec/               Feature specs and planned changes
 ├── docs/                   Architecture, guides, Claude Code, examples, decisions
 ├── scripts/                Setup and validation
 └── .github/workflows/      One workflow per application, plus repository checks
@@ -121,6 +123,7 @@ All responses are deterministic stubs. There is no database.
 
 **Guides**
 
+- [Spec-driven development](docs/guides/spec-driven-development.md): plan a feature with OpenSpec before an agent builds it
 - [Local development](docs/guides/local-development.md)
 - [Testing](docs/guides/testing.md)
 - [Adding a new project](docs/guides/adding-a-new-project.md)

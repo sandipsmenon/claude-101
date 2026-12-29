@@ -44,6 +44,10 @@ done < <(files | xargs -0 grep -lIE -e "$secret_pattern" -- 2>/dev/null | grep -
 echo "==> Instructions and documentation"
 node scripts/validate-instructions.mjs || failures=$((failures + 1))
 
+echo "==> OpenSpec changes and specs"
+OPENSPEC_TELEMETRY=0 npx --no-install openspec validate --all --strict --no-interactive ||
+  failures=$((failures + 1))
+
 if [ "$failures" -gt 0 ]; then
   echo "Validation failed." >&2
   exit 1

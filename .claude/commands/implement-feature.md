@@ -1,5 +1,5 @@
 ---
-description: Implement a feature from plan to verified change
+description: Implement a small feature from plan to verified change
 argument-hint: '<what the feature should do>'
 disable-model-invocation: true
 ---
@@ -7,6 +7,9 @@ disable-model-invocation: true
 Implement this feature: $ARGUMENTS
 
 If the feature is not described above, ask for it and stop.
+
+If it affects both applications, or changes behaviour described in `openspec/specs/`, recommend
+`/openspec-propose` instead and stop. Continue only if the user prefers this command.
 
 1. **Understand.** Read the `CLAUDE.md` of each project involved and the closest existing feature. For a
    full-stack example, follow `items` from `apps/backend/app/api/routes/items.py` to

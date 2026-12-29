@@ -32,6 +32,7 @@
     "validate": "node scripts/validate-instructions.mjs"
   },
   "devDependencies": {
+    "@fission-ai/openspec": "2.5.0",
     "@playbook/shared-config": "*",
     "concurrently": "^10.1.0",
     "picomatch": "^4.0.7",

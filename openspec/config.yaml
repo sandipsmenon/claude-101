@@ -1,0 +1,38 @@
+schema: spec-driven
+# Keep the generated skills in this repository, so that every clone has them.
+skillsScope: project
+
+# Added to every artifact and to apply and archive. Only constraints that an agent could miss.
+# Conventions stay in the CLAUDE.md files and .claude/rules/, which load when files are opened.
+context: |
+  Before you plan, read the CLAUDE.md of every project the change touches (apps/frontend, apps/backend).
+  The backend owns the API contract. After an API change, `make contracts` regenerates
+  packages/api-contracts. Never plan to edit the generated files by hand.
+  Data is stubbed and deterministic by design. Do not plan a database, cache, or queue.
+  Within /api/v1, changes must be backward compatible.
+
+rules:
+  proposal:
+    - State what is out of scope.
+    - Name the projects that change, and say whether the API contract changes.
+  specs:
+    - Name a capability after what users do, not after a project. Use one capability for the API and UI of a feature.
+    - Describe only behavior that a user or an API client can observe. Leave out files, components, and libraries.
+    - Cover failure, empty, and boundary cases as well as the success case.
+    - For user interface behavior, include loading and error states and keyboard use where they apply.
+  design:
+    - Prefer existing components, services, and skills. Justify each new dependency.
+  tasks:
+    - Order tasks by dependency - backend, contract, frontend, documentation.
+    - Give each scenario a task for the automated test that proves it.
+    - Name the repository skill for a task when one fits, for example add-api-endpoint.
+    - End with a task that runs `make format` and `make check`.
+
+operations:
+  apply:
+    guidance:
+      - Run the tests of the affected project after each group of tasks.
+      - If the code shows that the plan is wrong, stop and propose an update to the artifacts first.
+  archive:
+    guidance:
+      - Run `make validate` after the specs are synced.

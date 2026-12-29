@@ -65,14 +65,14 @@ pass on one computer and fail on another because of a local `.env` file.
 
 ## Quality checks
 
-| Tool            | Checks                              | Configuration                               |
-| --------------- | ----------------------------------- | ------------------------------------------- |
-| ESLint          | React, hooks, accessibility, types  | `apps/frontend/eslint.config.js`            |
-| TypeScript      | Types, strict mode                  | `packages/shared-config/tsconfig.base.json` |
-| Prettier        | Formatting of everything but Python | `packages/shared-config/prettier.config.js` |
-| Ruff            | Python linting and formatting       | `apps/backend/pyproject.toml`               |
-| MyPy            | Python types, strict mode           | `apps/backend/pyproject.toml`               |
-| `make validate` | Instructions, links, secrets        | `scripts/validate-repo.sh`                  |
+| Tool            | Checks                                       | Configuration                               |
+| --------------- | -------------------------------------------- | ------------------------------------------- |
+| ESLint          | React, hooks, accessibility, types           | `apps/frontend/eslint.config.js`            |
+| TypeScript      | Types, strict mode                           | `packages/shared-config/tsconfig.base.json` |
+| Prettier        | Formatting of everything but Python          | `packages/shared-config/prettier.config.js` |
+| Ruff            | Python linting and formatting                | `apps/backend/pyproject.toml`               |
+| MyPy            | Python types, strict mode                    | `apps/backend/pyproject.toml`               |
+| `make validate` | Instructions, links, secrets, OpenSpec files | `scripts/validate-repo.sh`                  |
 
 ## Test with Claude Code
 
