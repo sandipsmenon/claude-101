@@ -63,7 +63,8 @@ Run from the repository root. Each `make` target wraps an `npm run` script of a 
   `openspec/specs/` describes. Smaller work, such as one clear endpoint, does not need one.
 - A person reviews the plan before any code is written. Then use `openspec-apply-change`.
 - `openspec/specs/` says what the system does now. Read the relevant spec before changing behaviour.
-- The CLI is a pinned development dependency. Where a skill says `openspec`, run `npx openspec`.
+- The CLI is a pinned development dependency. A session hook puts it on the `PATH`. If `openspec` is not
+  found, run `npx openspec`.
 
 ## Skills and agents
 

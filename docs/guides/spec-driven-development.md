@@ -98,9 +98,9 @@ You do not need to write a specification yourself. You do need to give a good di
 
 If you have a ticket or a requirements document, paste the relevant part.
 
-That prompt created the change in this repository:
-[`filter-projects-by-status`](../../openspec/changes/filter-projects-by-status/proposal.md). It is planned, but
-not built, so that you can try the next steps yourself.
+That prompt created `openspec/changes/filter-projects-by-status/` in this repository. The change is planned but not
+built, so that you can try the next steps yourself. After you archive it, you find it in
+`openspec/changes/archive/`. For the same reason, do not link to an active change from other documents.
 
 ### 2. Review the plan
 
@@ -167,8 +167,10 @@ The requirements are now in `openspec/specs/`. The next proposal reads them and 
 - **`openspec/config.yaml`** contains the constraints that a planner could miss, such as the generated contract, and
   rules for each kind of file, such as "Give each scenario a task for the automated test that proves it". It
   does not repeat conventions from `CLAUDE.md`.
-- **The CLI is a development dependency**, so everybody uses the same version. The root `CLAUDE.md` tells agents to
-  run `npx openspec` instead of `openspec`.
+- **The CLI is a development dependency**, so everybody uses the same version. The skills run plain `openspec`, so a
+  `SessionStart` hook in `.claude/settings.json` puts `node_modules/.bin` on the `PATH` of Claude's shell. An
+  instruction in `CLAUDE.md` alone was not reliable: in a test, one agent overlooked it and stopped. In your own
+  terminal, use `npx openspec`.
 - **The skills are in this repository** (`skillsScope: project`). OpenSpec would otherwise install them in your home
   directory, and your colleagues would not have them.
 - **`make validate`** checks the structure of all changes and specs, also in CI.
